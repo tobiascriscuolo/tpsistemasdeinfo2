@@ -5,9 +5,22 @@ const MAX_STOCK_DISPLAY = 50;
 
 const PRODUCTS = [
   { id: 'mate-imperial', name: 'Mate Imperial', desc: 'Mate premium con grabado laser', category: 'mates', emoji: '🧉', price: 12500, stockKey: 'mate-imperial', previewType: 'mate' },
-  { id: 'mate-madera', name: 'Mate de Madera', desc: 'Madera natural, ideal para logos', category: 'mates', emoji: '🪵', price: 9800, stockKey: 'mate-madera', previewType: 'mate' },
-  { id: 'mate-camionero', name: 'Mate Camionero', desc: 'Formato camionero clasico', category: 'mates', emoji: '🚛', price: 11200, stockKey: 'mate-camionero', previewImage: 'assets/mate-camionero.png', imageVersion: 2, previewType: 'mate' },
-  { id: 'termo-1l', name: 'Termo Stanley 1L', desc: 'Termo negro mate, grabado frontal', category: 'termos', emoji: '🫖', price: 18500, stockKey: 'termo-1l', previewType: 'termo' },
+  { id: 'mate-madera', name: 'Mate de Madera', desc: 'Madera natural, ideal para logos', category: 'mates', emoji: '🪵', price: 9800, stockKey: 'mate-madera', previewType: 'mate',
+    colorVariants: [
+      { id: 'oscuro', name: 'Oscuro', color: '#8B4513', image: 'assets/mate-madera-oscuro.png' },
+      { id: 'claro', name: 'Claro', color: '#DEB887', image: 'assets/mate-madera-claro.png' }
+    ], imageVersion: 1 },
+  { id: 'mate-camionero', name: 'Mate Camionero', desc: 'Formato camionero clasico', category: 'mates', emoji: '🚛', price: 11200, stockKey: 'mate-camionero', previewType: 'mate', 
+    colorVariants: [
+      { id: 'marron', name: 'Marrón', color: '#6B4423', image: 'assets/mate-camionero-marron.png' },
+      { id: 'negro', name: 'Negro', color: '#1a1a1a', image: 'assets/mate-camionero-negro.png' }
+    ], imageVersion: 16 },
+  { id: 'termo-1l', name: 'Termo Stanley 1L', desc: 'Termo grabado frontal', category: 'termos', emoji: '🫖', price: 18500, stockKey: 'termo-1l', previewType: 'termo',
+    colorVariants: [
+      { id: 'rojo', name: 'Rojo', color: '#C41E3A', image: 'assets/termo-1l-rojo.png' },
+      { id: 'gris', name: 'Gris', color: '#4A4A4A', image: 'assets/termo-1l-gris.png' },
+      { id: 'verde', name: 'Verde', color: '#6B8E6B', image: 'assets/termo-1l-verde.png' }
+    ], imageVersion: 3 },
   { id: 'termo-750', name: 'Termo 750ml', desc: 'Compacto para viaje', category: 'termos', emoji: '☕', price: 15200, stockKey: 'termo-750', previewType: 'termo' },
   { id: 'bombilla-pico', name: 'Bombilla Pico de Loro', desc: 'Accesorio de acero', category: 'accesorios', emoji: '🥄', price: 4500, stockKey: 'bombilla-pico' },
   { id: 'kit-airbag', name: 'Kit Airbag', desc: 'Mate + bombilla + caja de regalo', category: 'kits', emoji: '🎁', price: 28900, stockKey: 'kit-airbag', kitId: 'kit-airbag' },
@@ -33,9 +46,13 @@ const KITS = {
 
 let stock = {
   'mate-imperial': 42,
-  'mate-madera': 12,
-  'mate-camionero': 28,
-  'termo-1l': 8,
+  'mate-madera-oscuro': 7,
+  'mate-madera-claro': 5,
+  'mate-camionero-marron': 15,
+  'mate-camionero-negro': 13,
+  'termo-1l-rojo': 3,
+  'termo-1l-gris': 3,
+  'termo-1l-verde': 2,
   'termo-750': 22,
   'bombilla-pico': 35,
   'kit-airbag': 6,
@@ -51,6 +68,7 @@ let searchQuery = '';
 let engraveSide = 'front';
 let engraveSize = 100;
 let userRole = 'client';
+let selectedColors = {};
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -152,19 +170,43 @@ function getProductStock(product) {
     const kit = KITS[product.kitId];
     return Math.min(...kit.components.map((c) => Math.floor(stock[c.stockKey] / c.qty)));
   }
+  if (product.colorVariants) {
+    return product.colorVariants.reduce((sum, v) => sum + (stock[`${product.stockKey}-${v.id}`] ?? 0), 0);
+  }
   return stock[product.stockKey] ?? 0;
+}
+
+function getColorStock(product, colorId) {
+  if (!product.colorVariants) return getProductStock(product);
+  return stock[`${product.stockKey}-${colorId}`] ?? 0;
 }
 
 function renderInventorySidebar() {
   if (!isAdmin()) return;
   const list = $('#inventorySidebar');
   if (!list) return;
-  const items = PRODUCTS.filter((p) => !p.kitId).slice(0, 6);
-  list.innerHTML = items
-    .map((p) => {
+  const items = PRODUCTS.filter((p) => !p.kitId).slice(0, 8);
+  let html = '';
+  items.forEach((p) => {
+    if (p.colorVariants) {
+      p.colorVariants.forEach((v) => {
+        const qty = stock[`${p.stockKey}-${v.id}`] ?? 0;
+        const st = getStockStatus(qty);
+        html += `
+          <li>
+            <span class="inv-thumb" style="background-color: ${v.color}; border-radius: 4px;"></span>
+            <div class="inv-info">
+              <span class="inv-name">${p.name} - ${v.name}</span>
+              <span class="inv-qty">${qty} unidades</span>
+              <div class="inv-bar ${st}"><span></span></div>
+            </div>
+            <span class="status-pill ${st}">${st === 'ok' ? 'OK' : st === 'low' ? 'Bajo' : '—'}</span>
+          </li>`;
+      });
+    } else {
       const qty = stock[p.stockKey] ?? 0;
       const st = getStockStatus(qty);
-      return `
+      html += `
         <li>
           <span class="inv-thumb">${p.emoji}</span>
           <div class="inv-info">
@@ -174,16 +216,45 @@ function renderInventorySidebar() {
           </div>
           <span class="status-pill ${st}">${st === 'ok' ? 'OK' : st === 'low' ? 'Bajo' : '—'}</span>
         </li>`;
-    })
-    .join('');
+    }
+  });
+  list.innerHTML = html;
+}
+
+function getSelectedColor(product) {
+  if (!product.colorVariants) return null;
+  return selectedColors[product.id] || product.colorVariants[0].id;
+}
+
+function getProductImage(product) {
+  if (product.colorVariants) {
+    const colorId = getSelectedColor(product);
+    const variant = product.colorVariants.find(v => v.id === colorId);
+    return variant ? variant.image : product.colorVariants[0].image;
+  }
+  return product.previewImage;
 }
 
 function getProductCardImageHtml(product) {
-  if (product.previewImage) {
-    const src = imageUrl(product.previewImage, product);
-    return `<img src="${src}" alt="${escapeHtml(product.name)}" class="product-card-photo" onerror="this.replaceWith(document.createTextNode('${product.emoji}'))" />`;
+  const image = getProductImage(product);
+  if (image) {
+    const src = imageUrl(image, product);
+    return `<img src="${src}" alt="${escapeHtml(product.name)}" class="product-card-photo" data-product-id="${product.id}" onerror="this.replaceWith(document.createTextNode('${product.emoji}'))" />`;
   }
   return product.emoji;
+}
+
+function getColorSwatchesHtml(product) {
+  if (!product.colorVariants) return '';
+  const selectedColor = getSelectedColor(product);
+  return `<div class="color-swatches" data-product-id="${product.id}">
+    ${product.colorVariants.map(v => `
+      <button type="button" class="color-swatch ${v.id === selectedColor ? 'active' : ''}" 
+        data-color="${v.id}" data-product-id="${product.id}"
+        style="background-color: ${v.color}" title="${v.name}">
+      </button>
+    `).join('')}
+  </div>`;
 }
 
 function renderCatalog() {
@@ -201,13 +272,15 @@ function renderCatalog() {
       const disabled = qty <= 0;
 
       const imageHtml = getProductCardImageHtml(p);
-      const imageClass = p.previewImage ? 'product-image has-photo' : 'product-image';
+      const hasImage = p.previewImage || p.colorVariants;
+      const imageClass = hasImage ? 'product-image has-photo' : 'product-image';
+      const colorSwatches = getColorSwatchesHtml(p);
 
       if (isAdmin()) {
         const barW = stockBarWidth(qty);
         return `
         <article class="product-card status-${status}" data-id="${p.id}">
-          <div class="${imageClass}">${imageHtml}</div>
+          <div class="${imageClass}">${imageHtml}${colorSwatches}</div>
           <div class="product-body">
             <h3>${p.name}</h3>
             <p class="product-desc">${p.desc || p.category}</p>
@@ -224,7 +297,7 @@ function renderCatalog() {
       const avail = getClientAvailability(qty);
       return `
         <article class="product-card availability-${avail.class}" data-id="${p.id}">
-          <div class="${imageClass}">${imageHtml}</div>
+          <div class="${imageClass}">${imageHtml}${colorSwatches}</div>
           <div class="product-body">
             <h3>${p.name}</h3>
             <p class="product-desc">${p.desc || p.category}</p>
@@ -241,6 +314,17 @@ function renderCatalog() {
   grid.querySelectorAll('[data-action="customize"]').forEach((btn) => {
     btn.addEventListener('click', () => openCustomize(btn.dataset.id));
   });
+  
+  grid.querySelectorAll('.color-swatch').forEach((swatch) => {
+    swatch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const productId = swatch.dataset.productId;
+      const colorId = swatch.dataset.color;
+      selectedColors[productId] = colorId;
+      renderCatalog();
+    });
+  });
+  
   if (isAdmin()) renderInventorySidebar();
 }
 
@@ -284,8 +368,16 @@ function imageUrl(path, product) {
 }
 
 function getPreviewImageSources(product) {
-  if (!product?.previewImage) return [];
-  const base = product.previewImage.replace(/\.(png|jpg|jpeg|webp)$/i, '');
+  let imagePath;
+  if (product?.colorVariants) {
+    const colorId = getSelectedColor(product);
+    const variant = product.colorVariants.find(v => v.id === colorId);
+    imagePath = variant?.image;
+  } else {
+    imagePath = product?.previewImage;
+  }
+  if (!imagePath) return [];
+  const base = imagePath.replace(/\.(png|jpg|jpeg|webp)$/i, '');
   const v = product.imageVersion ?? 1;
   const q = `?v=${v}`;
   return [`${base}.png${q}`, `${base}.jpeg${q}`, `${base}.jpg${q}`, `${base}.webp${q}`];
@@ -322,6 +414,37 @@ function setMatePreviewPhoto(product) {
   tryNext();
 }
 
+function setTermoPreviewPhoto(product) {
+  const termoPhoto = $('#termoProductPhoto');
+  const termoSilhouette = $('#termoSilhouette');
+  if (!termoPhoto || !termoSilhouette) return;
+
+  const sources = getPreviewImageSources(product);
+  if (!sources.length) {
+    termoPhoto.hidden = true;
+    termoPhoto.removeAttribute('src');
+    termoSilhouette.hidden = false;
+    return;
+  }
+
+  let index = 0;
+  const tryNext = () => {
+    if (index >= sources.length) {
+      termoPhoto.hidden = true;
+      termoSilhouette.hidden = false;
+      return;
+    }
+    termoPhoto.src = sources[index++];
+  };
+
+  termoPhoto.onload = () => {
+    termoPhoto.hidden = false;
+    termoSilhouette.hidden = true;
+  };
+  termoPhoto.onerror = tryNext;
+  tryNext();
+}
+
 function updatePreview() {
   const id = $('#customProduct')?.value || selectedProductId;
   const product = PRODUCTS.find((p) => p.id === id);
@@ -340,7 +463,9 @@ function updatePreview() {
   if (termoEngrave) termoEngrave.innerHTML = previewType === 'termo' ? html : '';
   if (mateEngrave) mateEngrave.innerHTML = previewType === 'mate' ? html : '';
 
-  if (previewType === 'mate' && product?.previewImage) {
+  const hasImage = product?.previewImage || product?.colorVariants;
+  
+  if (previewType === 'mate' && hasImage) {
     setMatePreviewPhoto(product);
   } else {
     const matePhoto = $('#mateProductPhoto');
@@ -352,8 +477,49 @@ function updatePreview() {
     if (mateSilhouette) mateSilhouette.hidden = false;
   }
 
+  if (previewType === 'termo' && hasImage) {
+    setTermoPreviewPhoto(product);
+  } else {
+    const termoPhoto = $('#termoProductPhoto');
+    const termoSilhouette = $('#termoSilhouette');
+    if (termoPhoto) {
+      termoPhoto.hidden = true;
+      termoPhoto.removeAttribute('src');
+    }
+    if (termoSilhouette) termoSilhouette.hidden = false;
+  }
+
+  updateColorSelector(product);
+
   const btn = $('#confirmOrder');
   if (btn) btn.disabled = !product || !(($('#customText')?.value.trim()) || uploadedImageData);
+}
+
+function updateColorSelector(product) {
+  const colorSelector = $('#colorSelector');
+  const colorOptions = $('#colorOptions');
+  if (!colorSelector || !colorOptions) return;
+
+  if (!product?.colorVariants) {
+    colorSelector.hidden = true;
+    return;
+  }
+
+  colorSelector.hidden = false;
+  const selectedColor = getSelectedColor(product);
+  
+  colorOptions.innerHTML = product.colorVariants.map(v => `
+    <button type="button" class="color-option ${v.id === selectedColor ? 'active' : ''}" 
+      data-color="${v.id}" style="background-color: ${v.color}" title="${v.name}">
+    </button>
+  `).join('');
+
+  colorOptions.querySelectorAll('.color-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedColors[product.id] = btn.dataset.color;
+      updatePreview();
+    });
+  });
 }
 
 function escapeHtml(s) {
@@ -463,8 +629,18 @@ function confirmOrder() {
 function renderStock() {
   const tbody = $('#stockTableBody');
   const stockItems = Object.entries(stock).map(([key, qty]) => {
-    const product = PRODUCTS.find((p) => p.stockKey === key);
-    return { key, name: product?.name || key, category: product?.category || '—', qty, status: getStockStatus(qty) };
+    let product = PRODUCTS.find((p) => p.stockKey === key);
+    let variantName = '';
+    if (!product) {
+      const productWithVariant = PRODUCTS.find((p) => p.colorVariants && key.startsWith(p.stockKey + '-'));
+      if (productWithVariant) {
+        product = productWithVariant;
+        const colorId = key.replace(productWithVariant.stockKey + '-', '');
+        const variant = productWithVariant.colorVariants.find(v => v.id === colorId);
+        variantName = variant ? ` - ${variant.name}` : '';
+      }
+    }
+    return { key, name: (product?.name || key) + variantName, category: product?.category || '—', qty, status: getStockStatus(qty) };
   });
   tbody.innerHTML = stockItems
     .map((item) => `

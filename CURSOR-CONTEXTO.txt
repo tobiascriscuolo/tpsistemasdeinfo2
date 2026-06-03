@@ -1,0 +1,152 @@
+================================================================================
+CONTEXTO DEL PROYECTO DLESS - PROTOTIPO TPO (Sistemas de Información II)
+================================================================================
+
+DESCRIPCIÓN GENERAL
+-------------------
+Prototipo web de control de stock y personalización de productos para Dless.
+Permite a clientes personalizar mates y termos con grabado láser, y a 
+administradores gestionar inventario.
+
+ESTRUCTURA DE ARCHIVOS
+----------------------
+/assets/                    - Imágenes de productos
+/scripts/                   - Scripts auxiliares (PowerShell para procesamiento de imágenes)
+index.html                  - Página principal (estructura HTML)
+styles.css                  - Estilos CSS (diseño premium con fuentes elegantes)
+app.js                      - Lógica JavaScript (productos, stock, variantes de color)
+REVERTIR-ESTILO.txt         - Instrucciones para revertir cambios de estilo premium
+
+
+================================================================================
+SISTEMA DE VARIANTES DE COLOR
+================================================================================
+
+Los productos pueden tener múltiples colores. Esto se configura en app.js:
+
+ESTRUCTURA DE UN PRODUCTO CON VARIANTES:
+```javascript
+{ 
+  id: 'mate-camionero', 
+  name: 'Mate Camionero', 
+  desc: 'Formato camionero clasico', 
+  category: 'mates', 
+  emoji: '🚛', 
+  price: 11200, 
+  stockKey: 'mate-camionero', 
+  previewType: 'mate',    // 'mate' o 'termo'
+  colorVariants: [
+    { id: 'marron', name: 'Marrón', color: '#6B4423', image: 'assets/mate-camionero-marron.png' },
+    { id: 'negro', name: 'Negro', color: '#1a1a1a', image: 'assets/mate-camionero-negro.png' }
+  ], 
+  imageVersion: 16        // Incrementar para forzar recarga de caché
+}
+```
+
+STOCK POR COLOR:
+El stock se define por separado para cada color:
+```javascript
+'mate-camionero-marron': 15,
+'mate-camionero-negro': 13,
+```
+
+PRODUCTOS ACTUALES CON VARIANTES:
+- Mate Camionero: Marrón, Negro
+- Mate de Madera: Oscuro, Claro
+- Termo Stanley 1L: Rojo, Gris, Verde
+
+
+================================================================================
+CÓMO AGREGAR UN NUEVO PRODUCTO CON COLORES
+================================================================================
+
+1. Copiar las imágenes a /assets/ con formato: [nombre-producto]-[color].png
+   Ejemplo: mate-nuevo-azul.png, mate-nuevo-rojo.png
+
+2. En app.js, agregar el producto al array PRODUCTS con colorVariants
+
+3. En app.js, agregar el stock inicial en el objeto 'stock':
+   'mate-nuevo-azul': 10,
+   'mate-nuevo-rojo': 8,
+
+4. Las imágenes deben tener fondo #181818D9 (gris oscuro con transparencia)
+   para que se integren bien con las tarjetas.
+
+
+================================================================================
+CÓMO CAMBIAR UNA IMAGEN DE PRODUCTO
+================================================================================
+
+1. Copiar la nueva imagen a /assets/ reemplazando la existente
+
+2. En app.js, buscar el producto y aumentar imageVersion en 1:
+   imageVersion: 16  →  imageVersion: 17
+
+3. Recargar la página con Ctrl+F5
+
+
+================================================================================
+ESTILOS Y DISEÑO
+================================================================================
+
+COLORES CLAVE (en :root de styles.css):
+- --bg: #0a0a0a                    (fondo principal)
+- --bg-card: rgba(24, 24, 24, 0.85) (tarjetas)
+- --cyan: #50e3c2                   (color de acento)
+- --text: #f5f5f5                   (texto principal)
+
+FONDO DE TARJETAS DE PRODUCTO:
+- En catálogo: transparent (se ve el fondo de la tarjeta)
+- En personalización: #181818D9
+
+FUENTES:
+- Títulos: Cormorant Garamond (serif elegante)
+- Cuerpo: Inter (sans-serif moderna)
+
+Si quieren revertir al estilo anterior (más "gamer"), ver REVERTIR-ESTILO.txt
+
+
+================================================================================
+VISTAS PRINCIPALES
+================================================================================
+
+1. INICIO (home): Página de bienvenida con la marca
+2. CATÁLOGO (catalog): Grid de productos con filtros y selección de color
+3. PERSONALIZAR (customize): Vista previa del producto con opciones de grabado
+4. ADMINISTRADOR: Gestión de stock e inventario (cambiar rol arriba a la derecha)
+
+
+================================================================================
+IMÁGENES DE PRODUCTOS
+================================================================================
+
+Las imágenes deben cumplir:
+- Formato: PNG
+- Fondo: Negro (#000000) o gris oscuro (#181818)
+- El fondo debe coincidir con --bg-card para integrarse visualmente
+- Tamaño recomendado: 800x800px o similar (cuadrado o vertical)
+
+Archivos actuales:
+- assets/mate-camionero-marron.png
+- assets/mate-camionero-negro.png
+- assets/mate-madera-oscuro.png
+- assets/mate-madera-claro.png
+- assets/termo-1l-rojo.png
+- assets/termo-1l-gris.png
+- assets/termo-1l-verde.png
+
+
+================================================================================
+NOTAS IMPORTANTES
+================================================================================
+
+- El proyecto NO usa framework, es HTML/CSS/JS puro
+- No hay backend, todo es frontend con datos simulados en app.js
+- Para abrir: simplemente abrir index.html en Chrome/Edge
+- Si las imágenes no cargan, hacer Ctrl+F5 para limpiar caché
+- El archivo imageVersion en cada producto fuerza la recarga de imágenes
+
+
+================================================================================
+GRUPO 14 - UADE 1C2026
+================================================================================

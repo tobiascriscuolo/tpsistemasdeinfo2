@@ -6,7 +6,7 @@
   <title>dless | Control de Stock y Mensajeria</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -167,12 +167,17 @@
             <input type="text" id="customText" maxlength="30" placeholder="Tu nombre o frase" class="input-dark">
           </label>
           <select id="customProduct" class="input-dark" style="width:100%;margin-top:0.75rem"></select>
+          <div id="colorSelector" class="color-selector" hidden>
+            <span class="control-label">Color</span>
+            <div id="colorOptions" class="color-options"></div>
+          </div>
         </aside>
 
         <div class="preview-center">
           <div class="product-showcase" id="previewStage">
             <div class="showcase-item termo-visual" id="previewTermo">
-              <div class="product-silhouette termo"></div>
+              <img class="product-photo" id="termoProductPhoto" src="" alt="Termo Stanley" hidden>
+              <div class="product-silhouette termo" id="termoSilhouette"></div>
               <div class="engrave-layer" id="engraveTermo"></div>
             </div>
             <div class="showcase-item mate-visual" id="previewMate">

@@ -1,0 +1,32 @@
+PROMPT PARA REVERTIR LOS CAMBIOS DE ESTILO PREMIUM
+==================================================
+
+Si quieren volver al estilo anterior (más "gamer/videojuego"), 
+copien y peguen este prompt:
+
+---
+
+Necesito revertir los cambios de estilo premium que se hicieron. 
+Quiero volver al estilo anterior con:
+
+1. Fuente Inter para todo (sin Cormorant Garamond)
+2. Botones con más glow (box-shadow cyan)
+3. Bordes más redondeados (14px en lugar de 10px/6px)
+4. Sin texto uppercase en botones y navegación
+5. Pills con bordes más visibles
+6. Efecto glow más fuerte en elementos cyan
+
+Específicamente revertir estos cambios en styles.css:
+- --cyan-glow volver a: 0 0 20px rgba(80, 227, 194, 0.45)
+- --cyan-dim volver a: rgba(80, 227, 194, 0.25)
+- --radius volver a: 14px
+- Quitar las variables --font-display y --font-body
+- body font-family volver a: 'Inter', system-ui, sans-serif
+- Quitar font-weight: 300 de los textos
+- Quitar text-transform: uppercase de botones y navegación
+- Quitar letter-spacing extra
+- Botones con box-shadow: var(--cyan-glow)
+
+Y en index.html quitar la fuente Cormorant Garamond del link de Google Fonts.
+
+---
