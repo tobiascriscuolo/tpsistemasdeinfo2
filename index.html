@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dless | Control de Stock y Mensajeria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-workshop"></div>
+
+  <header class="header">
+    <a href="#" class="logo" data-nav="home">
+      <span class="logo-d">d</span><span class="logo-rest">less</span>
+    </a>
+    <nav class="nav">
+      <button type="button" class="nav-link active" data-nav="home">Inicio</button>
+      <button type="button" class="nav-link" data-nav="catalog">Catalogo</button>
+      <button type="button" class="nav-link" data-nav="customize">Personalizar</button>
+      <button type="button" class="nav-link admin-only" data-nav="stock" id="navStock">Stock</button>
+    </nav>
+    <div class="header-right">
+      <div class="role-switcher" role="group" aria-label="Tipo de cuenta">
+        <button type="button" class="role-btn active" data-role="client" id="roleClient">Cliente</button>
+        <button type="button" class="role-btn" data-role="admin" id="roleAdmin">Administrador</button>
+      </div>
+      <span class="role-badge" id="roleBadge">Cliente</span>
+      <button type="button" class="btn-account" data-nav="orders">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Mi Cuenta
+      </button>
+      <button type="button" class="btn-cart" id="btnCart" aria-label="Carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="view-home" class="view active">
+      <div class="brand-hero">
+        <p class="brand-eyebrow">Flores, Buenos Aires</p>
+        <h1 class="brand-title"><span class="logo-d">d</span>less</h1>
+        <p class="brand-tagline">Bazar, regaleria y grabado laser de precision</p>
+        <p class="brand-intro">
+          Somos una empresa familiar dedicada a mates, termos, kits y accesorios personalizados.
+          Cada pieza puede llevar tu nombre, un escudo, el logo de tu empresa o la foto de tu mascota,
+          grabado con tecnologia laser en nuestro taller de Flores.
+        </p>
+        <div class="brand-cta">
+          <button type="button" class="btn btn-cyan" data-nav="catalog">Explorar catalogo</button>
+          <button type="button" class="btn btn-outline" data-nav="customize">Personalizar ahora</button>
+        </div>
+      </div>
+
+      <div class="brand-grid">
+        <article class="panel-glass brand-card">
+          <span class="brand-card-icon">&#9881;</span>
+          <h3>Nuestra historia</h3>
+          <p>
+            Dless nacio en el barrio de Flores con la idea de ofrecer productos de bazar y regaleria
+            con un valor unico: la personalizacion. Hoy atendemos clientes por Instagram, local y
+            nuestra tienda online, con un equipo de hasta 8 personas entre ventas y taller.
+          </p>
+        </article>
+        <article class="panel-glass brand-card">
+          <span class="brand-card-icon">&#9733;</span>
+          <h3>Que hacemos</h3>
+          <ul class="brand-list">
+            <li>Venta de mates, termos, bombillas y kits</li>
+            <li>Grabado laser: nombres, logos y fotos</li>
+            <li>Regaleria corporativa para empresas</li>
+            <li>Seguimiento de pedido en tiempo real</li>
+          </ul>
+        </article>
+        <article class="panel-glass brand-card">
+          <span class="brand-card-icon">&#9874;</span>
+          <h3>Taller laser</h3>
+          <p>
+            Trabajamos con archivos JPG y PNG en alta calidad. Vos subis tu diseno, elegis tipografia
+            y ubicacion, y nosotros lo grabamos con precision. Sin errores de chat ni archivos perdidos.
+          </p>
+        </article>
+        <article class="panel-glass brand-card">
+          <span class="brand-card-icon">&#9873;</span>
+          <h3>Donde estamos</h3>
+          <p class="brand-address">
+            <strong>Pedernera 543</strong><br>
+            Flores, CABA<br>
+            Buenos Aires, Argentina
+          </p>
+          <p class="brand-note">Envios a todo el pais con Correo Argentino y motomensajeria en CABA.</p>
+        </article>
+      </div>
+
+      <div class="brand-values panel-glass">
+        <h2>Por que elegir dless</h2>
+        <div class="values-row">
+          <div class="value-item">
+            <span class="value-num">01</span>
+            <h4>Diseno autonomo</h4>
+            <p>Carga tu imagen o texto directo en la plataforma.</p>
+          </div>
+          <div class="value-item">
+            <span class="value-num">02</span>
+            <h4>Disponibilidad clara</h4>
+            <p>Sabes si el producto esta disponible antes de comprar.</p>
+          </div>
+          <div class="value-item">
+            <span class="value-num">03</span>
+            <h4>Pedido trazable</h4>
+            <p>Estado del grabado y codigo de envio cuando despachamos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-catalog" class="view">
+      <div class="catalog-layout" id="catalogLayout">
+        <aside class="panel-glass inventory-panel admin-only" id="inventoryPanel">
+          <h3>Estado de Inventario (dless)</h3>
+          <ul class="inventory-list" id="inventorySidebar"></ul>
+          <div class="legend-mini">
+            <span><i class="dot dot-green"></i> Correcto</span>
+            <span><i class="dot dot-yellow"></i> Bajo</span>
+            <span><i class="dot dot-red"></i> Agotado</span>
+          </div>
+        </aside>
+
+        <div class="catalog-main">
+          <div class="toolbar-dark">
+            <input type="search" id="searchInput" placeholder="Buscar productos..." class="input-dark">
+            <div class="filters">
+              <button type="button" class="filter-chip active" data-filter="all">Todos</button>
+              <button type="button" class="filter-chip" data-filter="mates">Mates</button>
+              <button type="button" class="filter-chip" data-filter="termos">Termos</button>
+              <button type="button" class="filter-chip" data-filter="kits">Kits</button>
+            </div>
+          </div>
+          <div class="catalog-grid" id="catalogGrid"></div>
+        </div>
+      </div>
+
+      <div class="order-widget panel-glass admin-only" id="orderWidget" hidden>
+        <h4>Confirmacion de Pedido: <span id="lastOrderId">#—</span></h4>
+        <p id="lastOrderDesc">—</p>
+      </div>
+    </section>
+
+    <section id="view-customize" class="view">
+      <div class="customize-hero">
+        <aside class="panel-glass panel-left">
+          <h2>Personaliza tu Mate o Termo</h2>
+          <p class="panel-sub admin-only">RF01 — Carga JPG/PNG para grabado laser</p>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+            <button type="button" class="btn-upload-glow" id="browseBtn">CARGAR IMAGEN</button>
+            <p class="upload-hint">Arrastra tu archivo o haz clic</p>
+            <small>JPG / PNG — max. 15 MB</small>
+          </div>
+          <div id="uploadFeedback" class="upload-feedback" hidden></div>
+          <label class="field-dark">
+            <span>Texto (max. 30)</span>
+            <input type="text" id="customText" maxlength="30" placeholder="Tu nombre o frase" class="input-dark">
+          </label>
+          <select id="customProduct" class="input-dark" style="width:100%;margin-top:0.75rem"></select>
+        </aside>
+
+        <div class="preview-center">
+          <div class="product-showcase" id="previewStage">
+            <div class="showcase-item termo-visual" id="previewTermo">
+              <div class="product-silhouette termo"></div>
+              <div class="engrave-layer" id="engraveTermo"></div>
+            </div>
+            <div class="showcase-item mate-visual" id="previewMate">
+              <img class="product-photo" id="mateProductPhoto" src="" alt="Mate camionero" hidden>
+              <div class="product-silhouette mate" id="mateSilhouette"></div>
+              <div class="engrave-layer" id="engraveMate"></div>
+            </div>
+          </div>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-outline">VISTA PREVIA 3D</button>
+            <button type="button" class="btn btn-cyan" id="confirmOrder" disabled>AGREGAR AL CARRITO</button>
+          </div>
+        </div>
+
+        <aside class="panel-glass panel-right">
+          <div class="control-group">
+            <span class="control-label">Ubicacion</span>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-side="front">Frente</button>
+              <button type="button" class="toggle-btn" data-side="back">Reverso</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Tamano</span>
+            <input type="range" id="sizeSlider" min="50" max="150" value="100" class="slider-cyan">
+            <span class="slider-value"><span id="sizeValue">100</span>%</span>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Cantidad</span>
+            <span class="qty-display">Cantidad: <strong id="qtyDisplay">1</strong></span>
+          </div>
+          <label class="field-dark" style="margin-top:1rem">
+            <span>Tipografia</span>
+            <select id="customFont" class="input-dark" style="width:100%">
+              <option value="Inter, sans-serif">Moderna</option>
+              <option value="Georgia, serif">Clasica</option>
+              <option value="monospace">Monoespaciada</option>
+            </select>
+          </label>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-stock" class="view admin-only">
+      <div class="stock-page">
+        <h2>Gestion de inventario</h2>
+        <p class="panel-sub">RF02 — Descuento automatico de componentes al vender kits</p>
+        <div class="stock-alerts" id="stockAlerts"></div>
+        <div class="stock-table-wrap panel-glass">
+          <table class="stock-table">
+            <thead>
+              <tr><th>Producto</th><th>Categoria</th><th>Stock</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+        <div class="kits-grid" id="kitsGrid"></div>
+        <div class="simulate-box panel-glass">
+          <h4>Simular venta de kit</h4>
+          <select id="simulateKit" class="input-dark"></select>
+          <button type="button" class="btn btn-cyan" id="simulateSale">Vender kit y actualizar stock</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-orders" class="view">
+      <h2 id="ordersTitle">Mis pedidos</h2>
+      <p class="panel-sub admin-only" id="ordersSubtitle">RF03 — Gestion y notificacion de estados</p>
+      <div class="orders-list" id="ordersList"></div>
+      <p class="empty-state" id="ordersEmpty">Aun no tenes pedidos.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <p>dless · Pedernera 543, Flores CABA · Prototipo TPO 1C2026 — Grupo 14</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
