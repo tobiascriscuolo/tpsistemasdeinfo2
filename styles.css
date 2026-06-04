@@ -497,6 +497,13 @@ body.role-admin .role-badge {
 
 .input-dark::placeholder { color: var(--text-muted); }
 
+.textarea-engrave {
+  resize: vertical;
+  min-height: 4.5rem;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .filter-chip {
@@ -837,6 +844,13 @@ body.role-admin .role-badge {
   right: 15%;
 }
 
+.showcase-item.termo-visual .engrave-layer {
+  top: 22%;
+  bottom: 32%;
+  left: 22%;
+  right: 22%;
+}
+
 .showcase-item[hidden] {
   display: none !important;
 }
@@ -844,26 +858,61 @@ body.role-admin .role-badge {
 .engrave-layer {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.engrave-layer .engrave-text {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.75rem;
-  text-align: center;
-  max-width: 70%;
-  word-break: break-word;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+.engrave-layer.has-content {
+  pointer-events: auto;
 }
 
-.engrave-layer img {
-  max-width: 50%;
-  max-height: 50%;
+.engrave-content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 85%;
+  max-height: 85%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.engrave-content:active {
+  cursor: grabbing;
+}
+
+.engrave-layer .engrave-text {
+  color: #3a3a3a;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  word-break: break-word;
+  line-height: 1.25;
+  white-space: normal;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18),
+    0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 0 2px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.02em;
+}
+
+.engrave-layer img.engrave-upload {
+  max-width: 100%;
+  max-height: 120px;
   object-fit: contain;
-  filter: brightness(1.3);
+  background: transparent;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  filter: contrast(1.05);
+}
+
+.position-hint {
+  margin: -0.75rem 0 1rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .preview-actions {

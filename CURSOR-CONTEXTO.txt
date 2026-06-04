@@ -51,6 +51,7 @@ El stock se define por separado para cada color:
 ```
 
 PRODUCTOS ACTUALES CON VARIANTES:
+- Mate Imperial: Negro, Marrón
 - Mate Camionero: Marrón, Negro
 - Mate de Madera: Oscuro, Claro
 - Termo Stanley 1L: Rojo, Gris, Verde
@@ -127,6 +128,8 @@ Las imágenes deben cumplir:
 - Tamaño recomendado: 800x800px o similar (cuadrado o vertical)
 
 Archivos actuales:
+- assets/mate-imperial-negro.png
+- assets/mate-imperial-marron.png
 - assets/mate-camionero-marron.png
 - assets/mate-camionero-negro.png
 - assets/mate-madera-oscuro.png

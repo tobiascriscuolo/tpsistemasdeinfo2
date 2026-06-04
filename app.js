@@ -4,7 +4,11 @@ const MIN_IMAGE_WIDTH = 200;
 const MAX_STOCK_DISPLAY = 50;
 
 const PRODUCTS = [
-  { id: 'mate-imperial', name: 'Mate Imperial', desc: 'Mate premium con grabado laser', category: 'mates', emoji: '🧉', price: 12500, stockKey: 'mate-imperial', previewType: 'mate' },
+  { id: 'mate-imperial', name: 'Mate Imperial', desc: 'Mate premium con grabado laser', category: 'mates', emoji: '🧉', price: 12500, stockKey: 'mate-imperial', previewType: 'mate',
+    colorVariants: [
+      { id: 'negro', name: 'Negro', color: '#1a1a1a', image: 'assets/mate-imperial-negro.png' },
+      { id: 'marron', name: 'Marrón', color: '#6B4423', image: 'assets/mate-imperial-marron.png' }
+    ], imageVersion: 2 },
   { id: 'mate-madera', name: 'Mate de Madera', desc: 'Madera natural, ideal para logos', category: 'mates', emoji: '🪵', price: 9800, stockKey: 'mate-madera', previewType: 'mate',
     colorVariants: [
       { id: 'oscuro', name: 'Oscuro', color: '#8B4513', image: 'assets/mate-madera-oscuro.png' },
@@ -45,7 +49,8 @@ const KITS = {
 };
 
 let stock = {
-  'mate-imperial': 42,
+  'mate-imperial-negro': 22,
+  'mate-imperial-marron': 20,
   'mate-madera-oscuro': 7,
   'mate-madera-claro': 5,
   'mate-camionero-marron': 15,
@@ -67,6 +72,11 @@ let currentFilter = 'all';
 let searchQuery = '';
 let engraveSide = 'front';
 let engraveSize = 100;
+const engravePos = {
+  mate: { x: 50, y: 50 },
+  termo: { x: 50, y: 48 },
+};
+let engraveDrag = null;
 let userRole = 'client';
 let selectedColors = {};
 
@@ -165,10 +175,16 @@ function setRole(role) {
   showToast(isAdmin() ? 'Sesion: Administrador' : 'Sesion: Cliente');
 }
 
+function getStockForKey(stockKey) {
+  const variantProduct = PRODUCTS.find((p) => p.stockKey === stockKey && p.colorVariants);
+  if (variantProduct) return getProductStock(variantProduct);
+  return stock[stockKey] ?? 0;
+}
+
 function getProductStock(product) {
   if (product.kitId) {
     const kit = KITS[product.kitId];
-    return Math.min(...kit.components.map((c) => Math.floor(stock[c.stockKey] / c.qty)));
+    return Math.min(...kit.components.map((c) => Math.floor(getStockForKey(c.stockKey) / c.qty)));
   }
   if (product.colorVariants) {
     return product.colorVariants.reduce((sum, v) => sum + (stock[`${product.stockKey}-${v.id}`] ?? 0), 0);
@@ -348,18 +364,59 @@ function openCustomize(productId) {
   $('#view-customize').classList.add('active');
 }
 
-function getEngraveHtml() {
+function getPreviewType(product) {
+  return product?.previewType
+    || (product?.category === 'termos' ? 'termo' : product?.category === 'mates' ? 'mate' : 'mate');
+}
+
+function getCurrentEngravePos(product) {
+  const type = getPreviewType(product);
+  return engravePos[type] || engravePos.mate;
+}
+
+function syncPositionSliders(product) {
+  if (!product) return;
+  const pos = getCurrentEngravePos(product);
+  const xSlider = $('#posXSlider');
+  const ySlider = $('#posYSlider');
+  if (xSlider) xSlider.value = pos.x;
+  if (ySlider) ySlider.value = pos.y;
+  const xVal = $('#posXValue');
+  const yVal = $('#posYValue');
+  if (xVal) xVal.textContent = Math.round(pos.x);
+  if (yVal) yVal.textContent = Math.round(pos.y);
+}
+
+function setEngravePosition(product, x, y) {
+  const type = getPreviewType(product);
+  engravePos[type] = {
+    x: Math.max(0, Math.min(100, x)),
+    y: Math.max(0, Math.min(100, y)),
+  };
+  syncPositionSliders(product);
+}
+
+function getEngraveHtml(product) {
   const text = $('#customText')?.value.trim() || '';
-  const font = $('#customFont')?.value || 'Inter, sans-serif';
+  const font = $('#customFont')?.value || "'Inter', sans-serif";
   const scale = engraveSize / 100;
-  let html = '';
+  if (!text && !uploadedImageData) return '';
+
+  const pos = getCurrentEngravePos(product);
+  let inner = '';
   if (text) {
-    html += `<span class="engrave-text" style="font-family:${font};transform:scale(${scale})">${escapeHtml(text)}</span>`;
+    inner += `<span class="engrave-text" style="font-family:${font}">${formatEngraveText(text)}</span>`;
   }
   if (uploadedImageData) {
-    html += `<img src="${uploadedImageData}" alt="Diseno" style="transform:scale(${scale})" />`;
+    inner += `<img src="${uploadedImageData}" alt="Diseno" class="engrave-upload" />`;
   }
-  return html;
+  return `<div class="engrave-content" style="left:${pos.x}%;top:${pos.y}%;transform:translate(-50%,-50%) scale(${scale})">${inner}</div>`;
+}
+
+function applyEngraveToLayer(layer, html) {
+  if (!layer) return;
+  layer.innerHTML = html;
+  layer.classList.toggle('has-content', !!html);
 }
 
 function imageUrl(path, product) {
@@ -448,20 +505,20 @@ function setTermoPreviewPhoto(product) {
 function updatePreview() {
   const id = $('#customProduct')?.value || selectedProductId;
   const product = PRODUCTS.find((p) => p.id === id);
-  const html = getEngraveHtml();
+  const html = getEngraveHtml(product);
   const termoWrap = $('#previewTermo');
   const mateWrap = $('#previewMate');
   const termoEngrave = $('#engraveTermo');
   const mateEngrave = $('#engraveMate');
 
-  const previewType = product?.previewType
-    || (product?.category === 'termos' ? 'termo' : product?.category === 'mates' ? 'mate' : 'mate');
+  const previewType = getPreviewType(product);
 
   if (termoWrap) termoWrap.hidden = previewType !== 'termo';
   if (mateWrap) mateWrap.hidden = previewType !== 'mate';
 
-  if (termoEngrave) termoEngrave.innerHTML = previewType === 'termo' ? html : '';
-  if (mateEngrave) mateEngrave.innerHTML = previewType === 'mate' ? html : '';
+  applyEngraveToLayer(termoEngrave, previewType === 'termo' ? html : '');
+  applyEngraveToLayer(mateEngrave, previewType === 'mate' ? html : '');
+  syncPositionSliders(product);
 
   const hasImage = product?.previewImage || product?.colorVariants;
   
@@ -528,6 +585,10 @@ function escapeHtml(s) {
   return d.innerHTML;
 }
 
+function formatEngraveText(text) {
+  return text.split(/\r?\n/).map((line) => escapeHtml(line)).join('<br>');
+}
+
 function showUploadFeedback(msg, type) {
   const el = $('#uploadFeedback');
   if (!el) return;
@@ -545,6 +606,60 @@ function validateImage(file) {
     return { ok: false, msg: `El archivo supera los ${MAX_IMAGE_MB} MB.` };
   }
   return { ok: true };
+}
+
+function isEngraveBackgroundPixel(r, g, b, a) {
+  if (a < 24) return true;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const chroma = max - min;
+  if (max > 238 && chroma < 30) return true;
+  if (chroma < 22 && max > 150 && max < 252) return true;
+  return false;
+}
+
+function processEngraveImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 800;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (Math.max(w, h) > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const d = imageData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        const a = d[i + 3];
+        if (isEngraveBackgroundPixel(r, g, b, a)) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const t = 1 - lum / 255;
+        const laser = Math.round(42 + t * 38);
+        d[i] = laser;
+        d[i + 1] = laser;
+        d[i + 2] = laser;
+        d[i + 3] = Math.round(Math.min(255, 160 + t * 95));
+      }
+      ctx.putImageData(imageData, 0, 0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => reject(new Error('Error al procesar'));
+    img.src = dataUrl;
+  });
 }
 
 function processImageFile(file) {
@@ -565,20 +680,50 @@ function processImageFile(file) {
         updatePreview();
         return;
       }
-      uploadedImageData = e.target.result;
-      showUploadFeedback(`Imagen cargada (${(file.size / 1024).toFixed(0)} KB)`, 'success');
-      updatePreview();
+      showUploadFeedback('Procesando imagen...', 'success');
+      processEngraveImage(e.target.result)
+        .then((processed) => {
+          uploadedImageData = processed;
+          showUploadFeedback(`Imagen lista (${(file.size / 1024).toFixed(0)} KB)`, 'success');
+          updatePreview();
+        })
+        .catch(() => {
+          uploadedImageData = e.target.result;
+          showUploadFeedback('Imagen cargada (sin quitar fondo)', 'warn');
+          updatePreview();
+        });
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
+function deductStockForKey(stockKey, qty = 1) {
+  const variantProduct = PRODUCTS.find((p) => p.stockKey === stockKey && p.colorVariants);
+  if (variantProduct) {
+    let colorId = selectedColors[variantProduct.id];
+    if (!colorId) {
+      const withStock = variantProduct.colorVariants.find((v) => (stock[`${stockKey}-${v.id}`] ?? 0) >= qty);
+      colorId = withStock?.id || variantProduct.colorVariants[0].id;
+    }
+    const key = `${stockKey}-${colorId}`;
+    stock[key] = Math.max(0, (stock[key] || 0) - qty);
+    return;
+  }
+  stock[stockKey] = Math.max(0, (stock[stockKey] || 0) - qty);
+}
+
 function deductStockForSale(product) {
   if (product.kitId) {
-    KITS[product.kitId].components.forEach((c) => {
-      stock[c.stockKey] = Math.max(0, (stock[c.stockKey] || 0) - c.qty);
-    });
+    KITS[product.kitId].components.forEach((c) => deductStockForKey(c.stockKey, c.qty));
+    stock[product.stockKey] = Math.max(0, (stock[product.stockKey] || 0) - 1);
+    return;
+  }
+  if (product.colorVariants) {
+    const colorId = getSelectedColor(product);
+    const key = `${product.stockKey}-${colorId}`;
+    stock[key] = Math.max(0, (stock[key] || 0) - 1);
+    return;
   }
   stock[product.stockKey] = Math.max(0, (stock[product.stockKey] || 0) - 1);
 }
@@ -657,7 +802,7 @@ function renderStock() {
 
   $('#kitsGrid').innerHTML = Object.entries(KITS).map(([id, kit]) => {
     const comps = kit.components.map((c) => {
-      const q = stock[c.stockKey] ?? 0;
+      const q = getStockForKey(c.stockKey);
       const st = getStockStatus(q);
       return `<li><span>${c.label}</span> <span class="status-pill ${st}">${q} u.</span></li>`;
     }).join('');
@@ -770,6 +915,22 @@ function initCustomize() {
     updatePreview();
   });
 
+  $('#posXSlider')?.addEventListener('input', (e) => {
+    const product = PRODUCTS.find((p) => p.id === ($('#customProduct')?.value || selectedProductId));
+    const pos = getCurrentEngravePos(product);
+    setEngravePosition(product, +e.target.value, pos.y);
+    updatePreview();
+  });
+
+  $('#posYSlider')?.addEventListener('input', (e) => {
+    const product = PRODUCTS.find((p) => p.id === ($('#customProduct')?.value || selectedProductId));
+    const pos = getCurrentEngravePos(product);
+    setEngravePosition(product, pos.x, +e.target.value);
+    updatePreview();
+  });
+
+  initEngraveDrag();
+
   $$('.toggle-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       $$('.toggle-btn').forEach((b) => b.classList.remove('active'));
@@ -777,6 +938,54 @@ function initCustomize() {
       engraveSide = btn.dataset.side;
     });
   });
+}
+
+function initEngraveDrag() {
+  const stage = $('#previewStage');
+  if (!stage) return;
+
+  const clamp = (n) => Math.max(0, Math.min(100, n));
+
+  const move = (clientX, clientY) => {
+    if (!engraveDrag) return;
+    const rect = engraveDrag.layer.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = clamp(((clientX - rect.left) / rect.width) * 100);
+    const y = clamp(((clientY - rect.top) / rect.height) * 100);
+    setEngravePosition(engraveDrag.product, x, y);
+    const content = engraveDrag.layer.querySelector('.engrave-content');
+    if (content) {
+      const scale = engraveSize / 100;
+      content.style.left = `${x}%`;
+      content.style.top = `${y}%`;
+      content.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+  };
+
+  const endDrag = () => {
+    engraveDrag = null;
+  };
+
+  stage.addEventListener('pointerdown', (e) => {
+    const content = e.target.closest('.engrave-content');
+    if (!content) return;
+    const layer = content.closest('.engrave-layer');
+    const showcase = content.closest('.showcase-item');
+    if (!layer || showcase?.hidden) return;
+    const product = PRODUCTS.find((p) => p.id === ($('#customProduct')?.value || selectedProductId));
+    if (!product) return;
+    engraveDrag = { layer, product };
+    content.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!engraveDrag) return;
+    move(e.clientX, e.clientY);
+  });
+
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
 }
 
 function initStock() {

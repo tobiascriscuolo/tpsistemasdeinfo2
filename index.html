@@ -6,7 +6,7 @@
   <title>dless | Control de Stock y Mensajeria</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=Oswald:wght@400;500&family=Playfair+Display:wght@400;600&family=Roboto+Slab:wght@400;600&family=Bebas+Neue&family=Dancing+Script:wght@500;600&family=Courier+Prime:wght@400;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -159,12 +159,12 @@
             <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
             <button type="button" class="btn-upload-glow" id="browseBtn">CARGAR IMAGEN</button>
             <p class="upload-hint">Arrastra tu archivo o haz clic</p>
-            <small>JPG / PNG — max. 15 MB</small>
+            <small>PNG con fondo transparente o blanco — max. 15 MB</small>
           </div>
           <div id="uploadFeedback" class="upload-feedback" hidden></div>
           <label class="field-dark">
-            <span>Texto (max. 30)</span>
-            <input type="text" id="customText" maxlength="30" placeholder="Tu nombre o frase" class="input-dark">
+            <span>Texto (max. 60)</span>
+            <textarea id="customText" maxlength="60" rows="3" placeholder="Tu nombre o frase&#10;Enter = nueva linea" class="input-dark textarea-engrave"></textarea>
           </label>
           <select id="customProduct" class="input-dark" style="width:100%;margin-top:0.75rem"></select>
           <div id="colorSelector" class="color-selector" hidden>
@@ -201,6 +201,17 @@
             </div>
           </div>
           <div class="control-group">
+            <span class="control-label">Posicion horizontal</span>
+            <input type="range" id="posXSlider" min="0" max="100" value="50" class="slider-cyan">
+            <span class="slider-value"><span id="posXValue">50</span>%</span>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Posicion vertical</span>
+            <input type="range" id="posYSlider" min="0" max="100" value="50" class="slider-cyan">
+            <span class="slider-value"><span id="posYValue">50</span>%</span>
+          </div>
+          <p class="position-hint">Tambien podes arrastrar el texto sobre el producto</p>
+          <div class="control-group">
             <span class="control-label">Tamano</span>
             <input type="range" id="sizeSlider" min="50" max="150" value="100" class="slider-cyan">
             <span class="slider-value"><span id="sizeValue">100</span>%</span>
@@ -212,9 +223,15 @@
           <label class="field-dark" style="margin-top:1rem">
             <span>Tipografia</span>
             <select id="customFont" class="input-dark" style="width:100%">
-              <option value="Inter, sans-serif">Moderna</option>
-              <option value="Georgia, serif">Clasica</option>
-              <option value="monospace">Monoespaciada</option>
+              <option value="'Inter', sans-serif">Inter — Moderna</option>
+              <option value="'Cormorant Garamond', serif">Cormorant — Elegante</option>
+              <option value="'Playfair Display', serif">Playfair — Clasica</option>
+              <option value="'Roboto Slab', serif">Roboto Slab — Robusta</option>
+              <option value="'Oswald', sans-serif">Oswald — Condensada</option>
+              <option value="'Bebas Neue', sans-serif">Bebas — Impacto</option>
+              <option value="'Montserrat', sans-serif">Montserrat — Limpia</option>
+              <option value="'Dancing Script', cursive">Dancing Script — Manuscrita</option>
+              <option value="'Courier Prime', monospace">Courier — Tecnica</option>
             </select>
           </label>
         </aside>
